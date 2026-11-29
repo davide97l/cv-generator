@@ -1,0 +1,303 @@
+/* ============================================================
+   CV Editor — styles
+   Part 1: editor chrome (screen only)
+   Part 2: the CV page design (screen + print)
+   Part 3: print rules (PDF export)
+   ============================================================ */
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: #e8ebf1;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  color: #1f2937;
+}
+
+/* ---------- Toolbar ---------- */
+.toolbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  padding: 10px 18px;
+  background: #fff;
+  border-bottom: 1px solid #d9dee6;
+}
+.tb-left { display: flex; align-items: baseline; gap: 12px; }
+.tb-title { font-weight: 700; font-size: 14px; }
+.tb-hint { color: #6b7280; font-size: 12px; }
+.tb-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tb-sep { width: 1px; height: 20px; background: #d9dee6; }
+
+.btn {
+  font: inherit; font-size: 12.5px;
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1; border-radius: 7px;
+  background: #fff; color: #1f2937; cursor: pointer;
+}
+.btn:hover { background: #f1f5f9; }
+.btn.primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; font-weight: 600; }
+.btn.primary:hover { background: #1e40af; }
+
+/* ---------- Version controls ---------- */
+.version-select {
+  font: inherit; font-size: 12.5px;
+  padding: 5px 8px;
+  border: 1px solid #cbd5e1; border-radius: 7px;
+  background: #fff; color: #1f2937; cursor: pointer;
+  max-width: 210px;
+}
+.version-select optgroup { font-weight: 600; color: #6b7280; font-style: normal; }
+.version-select option { font-weight: 400; color: #1f2937; }
+.tb-label { font-size: 12px; color: #6b7280; margin-left: 2px; }
+
+/* ---------- Modal dialogs ---------- */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(15, 23, 42, .45);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-overlay[hidden] { display: none; }
+.modal {
+  background: #fff; border-radius: 12px;
+  padding: 18px 20px; width: min(420px, calc(100vw - 40px));
+  box-shadow: 0 12px 40px rgba(15, 23, 42, .25);
+}
+.modal-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.modal-message { font-size: 12.5px; color: #4b5563; margin-bottom: 10px; }
+.modal-message[hidden] { display: none; }
+.modal-input {
+  font: inherit; font-size: 13px; width: 100%;
+  padding: 8px 10px; margin-bottom: 12px;
+  border: 1px solid #cbd5e1; border-radius: 7px;
+}
+.modal-input[hidden] { display: none; }
+.modal-input:focus { outline: 2px solid #bfdbfe; border-color: #1d4ed8; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ---------- Save indicator ---------- */
+.save-status {
+  position: fixed; bottom: 18px; right: 18px; z-index: 60;
+  background: #065f46; color: #fff;
+  padding: 8px 14px; border-radius: 20px; font-size: 12px;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity .25s, transform .25s;
+  pointer-events: none;
+}
+.save-status.show { opacity: 1; transform: none; }
+
+/* ---------- Stage ---------- */
+.stage { padding: 30px 14px 80px; display: flex; justify-content: center; }
+
+/* ============================================================
+   The CV page (faithful reproduction of the original design)
+   ============================================================ */
+.cv-page {
+  width: 210mm;              /* A4 */
+  min-height: 297mm;
+  background-color: #fff;
+  /* subtle guide line every 297mm so you can see page breaks on screen */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    #fff 0,
+    #fff calc(297mm - 1px),
+    #d9dee6 calc(297mm - 1px),
+    #d9dee6 297mm
+  );
+  padding: 12mm 13mm;
+  margin: 0 auto;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, .16);
+  color: #3d3d3d;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.42;
+}
+
+/* Header */
+.cv-header { text-align: center; margin-bottom: 7mm; }
+.cv-name { font-size: 26pt; font-weight: 700; letter-spacing: 4px; color: #2c2c2c; line-height: 1.15; }
+.cv-subtitle {
+  margin-top: 1.4mm;
+  font-size: 9.5pt; letter-spacing: 3.5px; text-transform: uppercase;
+  color: #565656;
+}
+
+/* Two-column layout with central divider */
+.cv-columns { display: flex; align-items: stretch; }
+.col-left  { width: 32.5%; padding-right: 5mm; position: relative; }
+.col-divider { width: 1px; background: #cfcfcf; flex: none; }
+.col-right { flex: 1; padding-left: 5mm; position: relative; }
+
+/* Sections: solid rule above the first, dashed above the rest */
+.sec { margin-top: 4.2mm; }
+.sec:first-child { margin-top: 0; }
+.sec-head {
+  position: relative;
+  border-top: 1px dashed #c6c6c6;
+  padding-top: 2.6mm;
+  margin-bottom: 2.2mm;
+}
+.sec:first-child .sec-head { border-top: 1.2px solid #b4b4b4; }
+.sec-title {
+  font-size: 10pt; font-weight: 700; letter-spacing: 2.2px;
+  text-transform: uppercase; color: #343434; margin: 0;
+}
+
+/* Contact */
+.contact-list { list-style: none; margin: 0; padding: 0; }
+.contact-item { display: flex; align-items: center; gap: 2.4mm; margin-bottom: 1.6mm; position: relative; }
+.ct-icon { flex: none; width: 3.4mm; display: inline-flex; }
+.ct-icon svg { width: 11px; height: 11px; stroke: #6a6a6a; }
+.ct-label { font-size: 9.2pt; color: #404040; }
+.contact-actions {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  display: flex; gap: 2px; opacity: 0; transition: opacity .15s;
+  background: #fff; padding: 2px; border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .12);
+}
+.contact-item:hover .contact-actions { opacity: 1; }
+.contact-actions button {
+  border: none; background: #eef1f6; border-radius: 4px;
+  width: 18px; height: 18px; font-size: 9pt; line-height: 1;
+  cursor: pointer; color: #374151;
+}
+.contact-actions button:hover { background: #dde3ec; }
+
+/* Education */
+.edu-entry { margin-bottom: 3.2mm; }
+.edu-degree { font-weight: 700; font-size: 10pt; color: #333; }
+.edu-school { font-size: 9.6pt; }
+.edu-meta { font-size: 9pt; color: #626262; }
+.edu-field { font-size: 9.4pt; color: #4a4a4a; }
+
+/* Languages */
+.languages { font-size: 9.5pt; color: #404040; }
+.lang-line { position: relative; padding-right: 6mm; margin-bottom: 1.2mm; }
+.lang-del {
+  position: absolute; right: 0; top: 0; display: none;
+  border: none; background: #eef1f6; border-radius: 4px;
+  width: 14px; height: 14px; font-size: 8pt; line-height: 1;
+  cursor: pointer; color: #374151;
+}
+.lang-line:hover .lang-del { display: inline-block; }
+.mini-add {
+  display: inline-block; margin-top: 0.6mm;
+  border: none; background: #eef1f6; color: #374151; border-radius: 5px;
+  padding: 2px 8px; font-size: 9pt; line-height: 1.3;
+  cursor: pointer;
+}
+.mini-add:hover { background: #dde3ec; }
+
+/* Summary */
+.summary { text-align: justify; }
+
+/* Experience */
+.exp-entry { margin-bottom: 4.2mm; }
+.entry-role { font-weight: 700; font-size: 10.5pt; color: #333; }
+.entry-sub { display: flex; justify-content: space-between; gap: 3mm; margin-top: 0.4mm; }
+.company { text-decoration: underline; }
+.entry-dates { color: #5e5e5e; font-size: 9pt; white-space: nowrap; }
+.highlights { list-style: none; margin: 1mm 0 0; padding: 0; }
+.highlights li { position: relative; padding-left: 3.6mm; margin-top: 0.7mm; }
+.highlights li::before { content: "\2022"; position: absolute; left: 0; top: 0; color: #5a5a5a; }
+.hl-text { display: block; }
+.hl-del {
+  position: absolute; right: 0; top: 0; display: none;
+  border: none; background: #eef1f6; border-radius: 4px;
+  width: 15px; height: 15px; font-size: 8pt; line-height: 1;
+  cursor: pointer; color: #374151;
+}
+.highlights li:hover .hl-del { display: inline-block; }
+
+/* Entry controls (move / delete / add bullet) */
+.entry { position: relative; }
+.entry-controls {
+  position: absolute; top: -8mm; right: 0; display: none; gap: 2px;
+  background: #fff; border: 1px solid #d5dbe5; border-radius: 7px;
+  padding: 3px; box-shadow: 0 3px 10px rgba(15, 23, 42, .14); z-index: 5;
+}
+.entry:hover .entry-controls { display: flex; }
+.entry-controls button {
+  font: inherit; font-size: 10pt;
+  border: none; background: #f1f4f9; border-radius: 5px;
+  min-width: 20px; height: 20px; padding: 0 4px;
+  cursor: pointer; color: #334155;
+}
+.entry-controls button:hover { background: #dde3ec; }
+.entry-controls .drag-handle {
+  cursor: grab; touch-action: none;
+  background: #fff; border: 1px dashed #cbd5e1; border-radius: 5px;
+  min-width: 26px; height: 22px; font-size: 13pt; line-height: 1;
+  padding: 0 5px; color: #475569;
+}
+.entry-controls .drag-handle:active { cursor: grabbing; background: #eef1f6; }
+
+/* Drag & drop reordering feedback */
+body.is-dragging, body.is-dragging * { user-select: none !important; }
+body.is-dragging { cursor: grabbing; }
+.entry.dragging { opacity: .45; }
+.entry.dragging .entry-controls { display: flex; }
+
+/* Clickable links (keep the original look on screen) */
+a.ct-label { color: inherit; text-decoration: none; }
+a.company { color: inherit; }
+a.ct-label:hover, a.company:hover { text-decoration: underline; }
+
+/* ---------- Inline editing affordances (screen only) ---------- */
+[contenteditable] { cursor: text; border-radius: 2px; outline: none; transition: background .12s; }
+[contenteditable]:hover { background: #f4f7fb; }
+[contenteditable]:focus { background: #eef4fd; box-shadow: 0 0 0 2px #dbe7f8; }
+
+/* ============================================================
+   Visual themes (change style, not content)
+   ============================================================ */
+/* Modern — blue accent */
+.theme-modern .cv-name { color: #1e3a8a; }
+.theme-modern .cv-subtitle { color: #3b82f6; }
+.theme-modern .sec-title { color: #1d4ed8; }
+.theme-modern .sec-head { border-top-color: #bfdbfe; }
+.theme-modern .sec:first-child .sec-head { border-top-color: #1d4ed8; }
+.theme-modern .col-divider { background: #bfdbfe; }
+.theme-modern .entry-role, .theme-modern .edu-degree { color: #1e3a8a; }
+.theme-modern .highlights li::before { color: #3b82f6; }
+.theme-modern .ct-icon svg { stroke: #3b82f6; }
+
+/* Serif — elegant */
+.theme-serif .cv-page { font-family: Georgia, "Times New Roman", serif; }
+.theme-serif .cv-name { color: #1f2937; letter-spacing: 3px; }
+.theme-serif .sec-title { color: #1f2937; letter-spacing: 3px; }
+.theme-serif .sec-head { border-top-color: #cbd5e1; }
+.theme-serif .sec:first-child .sec-head { border-top-color: #6b7280; }
+.theme-serif .col-divider { background: #cbd5e1; }
+.theme-serif .entry-role, .theme-serif .edu-degree { color: #1f2937; }
+
+/* Forest — green accent */
+.theme-forest .cv-name { color: #064e3b; }
+.theme-forest .cv-subtitle { color: #059669; }
+.theme-forest .sec-title { color: #047857; }
+.theme-forest .sec-head { border-top-color: #a7f3d0; }
+.theme-forest .sec:first-child .sec-head { border-top-color: #047857; }
+.theme-forest .col-divider { background: #a7f3d0; }
+.theme-forest .entry-role, .theme-forest .edu-degree { color: #064e3b; }
+.theme-forest .highlights li::before { color: #059669; }
+.theme-forest .ct-icon svg { stroke: #059669; }
+
+/* ============================================================
+   Print / PDF rules
+   ============================================================ */
+@page { size: A4; margin: 12mm 0; }
+
+@media print {
+  .no-print, .toolbar, .save-status { display: none !important; }
+  body { background: #fff; }
+  .stage { padding: 0; display: block; }
+  .cv-page {
+    width: 210mm; min-height: auto;
+    padding: 0 13mm;
+    box-shadow: none; margin: 0;
+    background-image: none;
+  }
+  .sec-head { break-after: avoid; page-break-after: avoid; }
+  .summary, .highlights li, .edu-meta, .edu-field { orphans: 3; widows: 3; }
+  [contenteditable]:hover, [contenteditable]:focus { background: transparent; box-shadow: none; }
+}

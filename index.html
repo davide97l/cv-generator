@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV Editor</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="toolbar no-print">
+    <div class="tb-left">
+      <span class="tb-title">CV Editor</span>
+      <span class="tb-hint">Click text to edit &middot; hover an entry for options &middot; drag &#8801; to reorder &middot; autosaves in this browser</span>
+    </div>
+    <div class="tb-actions">
+      <button id="btn-add-experience" class="btn" type="button">+ Experience</button>
+      <button id="btn-add-education" class="btn" type="button">+ Education</button>
+      <button id="btn-add-contact" class="btn" type="button">+ Contact</button>
+      <span class="tb-sep"></span>
+      <button id="btn-save-version" class="btn" type="button" title="Save the current CV as a named version (also written to the versions/ folder)">&#128190; Save version</button>
+      <select id="version-select" class="version-select" title="Load a saved version">
+        <option value="">Load version&#8230;</option>
+      </select>
+      <span class="tb-sep"></span>
+      <span class="tb-label">Style</span>
+      <select id="theme-select" class="version-select" title="CV visual style">
+        <option value="classic">Classic</option>
+        <option value="modern">Modern</option>
+        <option value="serif">Serif</option>
+        <option value="forest">Forest</option>
+      </select>
+      <span class="tb-sep"></span>
+      <button id="btn-export" class="btn" type="button">Export JSON</button>
+      <button id="btn-import" class="btn" type="button" title="Load a CV data or version JSON file">Load JSON</button>
+      <button id="btn-reset" class="btn" type="button">Reset</button>
+      <button id="btn-print" class="btn primary" type="button" title="Opens the print dialog — choose 'Save as PDF'">Download PDF</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div id="cv"></div>
+  </main>
+
+  <div id="save-status" class="save-status no-print">All changes saved</div>
+
+  <div id="modal-overlay" class="modal-overlay no-print" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div id="modal-title" class="modal-title"></div>
+      <div id="modal-message" class="modal-message"></div>
+      <input id="modal-input" class="modal-input" type="text" autocomplete="off">
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn" type="button">Cancel</button>
+        <button id="modal-ok" class="btn primary" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

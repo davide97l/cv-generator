@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Saved CV versions (personal data — do not commit)
+versions/
+
+# Temporary files created during PDF generation
+._pdf_tmp_*
+
+# Generated PDFs and exported data
+*.pdf
+cv_data_*.json
