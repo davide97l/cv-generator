@@ -17,8 +17,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 VERSIONS_DIR = os.path.join(ROOT, 'versions')
@@ -44,6 +45,69 @@ def _slug(name):
     return re.sub(r'\s+', '_', (name or 'CV').strip()) or 'CV'
 
 
+def _collect_strings(state):
+    """Return (texts, paths) for every translatable string in the CV."""
+    texts, paths = [], []
+
+    def add(value, path):
+        if isinstance(value, str) and value.strip():
+            texts.append(value)
+            paths.append(path)
+
+    add((state.get('header') or {}).get('title'), ['header', 'title'])
+    add(state.get('summary'), ['summary'])
+    for i, c in enumerate(state.get('contact') or []):
+        add(c.get('label'), ['contact', i, 'label'])
+    for i, e in enumerate(state.get('experience') or []):
+        add(e.get('role'), ['experience', i, 'role'])
+        add(e.get('company'), ['experience', i, 'company'])
+        add(e.get('location'), ['experience', i, 'location'])
+        add(e.get('start'), ['experience', i, 'start'])
+        add(e.get('end'), ['experience', i, 'end'])
+        for j, h in enumerate(e.get('highlights') or []):
+            add(h, ['experience', i, 'highlights', j])
+    for i, ed in enumerate(state.get('education') or []):
+        add(ed.get('degree'), ['education', i, 'degree'])
+        add(ed.get('school'), ['education', i, 'school'])
+        add(ed.get('period'), ['education', i, 'period'])
+        add(ed.get('location'), ['education', i, 'location'])
+        add(ed.get('field'), ['education', i, 'field'])
+    for i, lang in enumerate(state.get('languages') or []):
+        add(lang, ['languages', i])
+    return texts, paths
+
+
+def _set_path(state, path, value):
+    cur = state
+    for p in path[:-1]:
+        cur = cur[p]
+    cur[path[-1]] = value
+
+
+def _translate_texts(texts, lang):
+    """Translate a list of strings using the Google Translate public endpoint."""
+    sep = '\n#####\n'
+    chunks, cur, cur_len = [], [], 0
+    for t in texts:
+        if cur and cur_len + len(t) > 1200:
+            chunks.append(sep.join(cur))
+            cur, cur_len = [], 0
+        cur.append(t)
+        cur_len += len(t) + len(sep)
+    if cur:
+        chunks.append(sep.join(cur))
+    pieces = []
+    for chunk in chunks:
+        url = ('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=%s&dt=t&q=%s'
+               % (quote(lang), quote(chunk)))
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            payload = json.loads(resp.read().decode('utf-8', 'replace'))
+        piece = ''.join(seg[0] for seg in (payload[0] or []) if seg and seg[0])
+        pieces.append(piece)
+    return sep.join(pieces).split(sep)
+
+
 def _safe_name(file_name):
     name = os.path.basename(unquote(file_name or ''))
     if not name.endswith('.json') or name in ('.', '..'):
@@ -66,6 +130,11 @@ class Handler(SimpleHTTPRequestHandler):
     def _read_body(self):
         length = int(self.headers.get('Content-Length') or 0)
         return self.rfile.read(length) if length else b''
+
+    def end_headers(self):
+        # Always serve fresh files so browser edits are never stale.
+        self.send_header('Cache-Control', 'no-store')
+        super().end_headers()
 
     def do_GET(self):
         if self.path == '/api/versions':
@@ -93,7 +162,31 @@ class Handler(SimpleHTTPRequestHandler):
             else:
                 self._json({'error': 'not found'}, 404)
             return
+        if self.path.split('?')[0] in ('/', '/index.html'):
+            self._serve_index()
+            return
         super().do_GET()
+
+    def _serve_index(self):
+        index_path = os.path.join(ROOT, 'index.html')
+        try:
+            with open(index_path, encoding='utf-8') as fh:
+                html = fh.read()
+        except OSError:
+            self.send_error(404)
+            return
+        # Cache-bust the assets by their file modification time so browsers
+        # always load the latest code after an edit.
+        for asset in ('styles.css', 'data.js', 'app.js'):
+            p = os.path.join(ROOT, asset)
+            mtime = int(os.path.getmtime(p)) if os.path.isfile(p) else 0
+            html = html.replace(asset + '"', asset + '?v=' + str(mtime) + '"')
+        data = html.encode('utf-8')
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
 
     def do_POST(self):
         if self.path == '/api/versions':
@@ -111,7 +204,34 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path == '/api/pdf':
             self._handle_pdf()
             return
+        if self.path == '/api/translate':
+            self._handle_translate()
+            return
         self._json({'error': 'not found'}, 404)
+
+    def _handle_translate(self):
+        try:
+            body = json.loads(self._read_body() or b'{}')
+        except (ValueError, json.JSONDecodeError):
+            self._json({'error': 'bad request'}, 400)
+            return
+        state = body.get('data') or {}
+        lang = body.get('lang') or 'zh-CN'
+        texts, paths = _collect_strings(state)
+        if not texts:
+            self._json({'translated': state})
+            return
+        try:
+            translated = _translate_texts(texts, lang)
+        except Exception:
+            self._json({'error': 'translation service unavailable'}, 502)
+            return
+        if len(translated) != len(paths):
+            self._json({'error': 'translation mismatch, please try again'}, 502)
+            return
+        for path, text in zip(paths, translated):
+            _set_path(state, path, text.strip())
+        self._json({'translated': state})
 
     def _handle_pdf(self):
         try:

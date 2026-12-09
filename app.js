@@ -490,11 +490,14 @@
   }
 
   /* ---------- Version files (saved into the project's versions/ folder) ---------- */
+  function slugOf(name) {
+    return (name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'version';
+  }
+
   function versionFileName(name, d) {
-    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'version';
     const pad = n => String(n).padStart(2, '0');
     const stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
-    return 'cv_version_' + slug + '_' + stamp + '.json';
+    return 'cv_version_' + slugOf(name) + '_' + stamp + '.json';
   }
 
   function downloadText(fileName, text) {
@@ -616,23 +619,87 @@
     applyTheme();
   });
 
+  /* Translation */
+  const LANG_NAMES = { 'zh-CN': 'chinese', it: 'italian', es: 'spanish', fr: 'french' };
+
+  document.getElementById('lang-select').addEventListener('change', (e) => {
+    const sel = e.target;
+    const code = sel.value;
+    if (!code) return;
+    const label = sel.options[sel.selectedIndex].text;
+    askConfirm('Translate CV',
+      'Generate the CV in ' + label + '? The current CV will be replaced by the translated version and also saved as a JSON version.',
+      async (ok) => {
+        if (!ok) { sel.value = ''; return; }
+        await translateCv(code, LANG_NAMES[code] || code);
+        sel.value = '';
+      });
+  });
+
+  async function translateCv(code, langName) {
+    if (!SERVER) {
+      showInfo('Translation unavailable', 'Translation needs the local server running (run.command / python3 server.py).');
+      return;
+    }
+    try {
+      const res = await fetch(API + '/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: state, lang: code })
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.translated) throw new Error(j.error || 'translation failed');
+      state = j.translated;
+      save();
+      render();
+      const savedAt = Date.now();
+      const dest = await writeVersionFile(langName, savedAt, state);
+      const where = dest === 'folder' ? 'the versions/ folder' : 'your Downloads folder';
+      flashMessage('Translated to ' + langName + ' — version saved in ' + where);
+    } catch (err) {
+      showInfo('Translation failed', 'Could not translate the CV. Check your internet connection and try again.');
+    }
+  }
+
   /* Versions */
+  function existingVersions(name) {
+    const slug = slugOf(name);
+    if (SERVER) return diskVersions.filter(v => v.name.startsWith('cv_version_' + slug + '_'));
+    return versions.filter(v => slugOf(v.name) === slug);
+  }
+
+  async function saveVersion(name, overwrite) {
+    const savedAt = Date.now();
+    const existing = existingVersions(name);
+    if (SERVER) {
+      if (overwrite) {
+        for (const v of existing) {
+          try { await fetch(API + '/api/versions/' + encodeURIComponent(v.name), { method: 'DELETE' }); } catch (err) { /* ignore */ }
+        }
+      }
+    } else {
+      if (overwrite) versions = versions.filter(v => slugOf(v.name) !== slugOf(name));
+      versions.push({ id: uid(), name: name, savedAt: savedAt, data: clone(state) });
+      saveVersions();
+      refreshVersionSelect();
+    }
+    const dest = await writeVersionFile(name, savedAt, state);
+    const where = dest === 'folder' ? 'the versions/ folder' : 'your Downloads folder';
+    flashMessage(overwrite ? 'Version overwritten in ' + where : 'Version saved to ' + where);
+  }
+
   document.getElementById('btn-save-version').addEventListener('click', () => {
     const def = 'Version ' + (versions.length + 1);
     askPrompt('Save version', 'Name for this version:', def, (val) => {
       if (val === null) return;
       const name = val || def;
-      const savedAt = Date.now();
-      if (!SERVER) {
-        versions.push({ id: uid(), name: name, savedAt: savedAt, data: clone(state) });
-        saveVersions();
-        refreshVersionSelect();
+      if (existingVersions(name).length) {
+        askConfirm('Overwrite version',
+          'Version "' + name + '" already exists. Overwrite it? (Cancel saves it as a new version)',
+          (ok) => { saveVersion(name, ok); });
+        return;
       }
-      writeVersionFile(name, savedAt, state).then(dest => {
-        flashMessage(dest === 'folder'
-          ? 'Version saved to the versions/ folder'
-          : 'Version saved — downloaded to your Downloads folder');
-      });
+      saveVersion(name, false);
     });
   });
 

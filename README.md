@@ -9,6 +9,7 @@ A small local web app that reproduces the "CV 2026" design and lets you edit it 
 - **Links** — clickable contact details and company names (recovered from the original PDF).
 - **Versions** — named snapshots saved automatically into the `versions/` folder.
 - **One-click PDF** — downloads immediately as `<NAME>_CV.pdf`.
+- **Translation** — generate the whole CV in another language (中文, Italiano, Español, Français), auto-saved as a JSON version.
 - **Multi-page** — the sidebar column and divider continue on later pages.
 
 ## Requirements
@@ -52,12 +53,20 @@ If your CV grows beyond one page, it automatically spans multiple A4 pages. The 
 - **Contact links** — the original links were recovered from your PDF and are prefilled: Personal website, Github, Google scholar, email and phone. Hover a contact item and use 🔗 to set/change its URL and ✎ to edit the text (for linked items). Clicking a linked contact opens it in a new tab.
 - **Company names** — X-Tech, SenseTime and Genify link to their websites (recovered from your PDF). Use the 🔗 button on an experience to set/change the company URL, and ✎ to edit the company name. In the printed PDF links stay as plain underlined text, like the original.
 
+## Translation
+
+Use the **Translate** dropdown in the toolbar to generate the whole CV in another language — 中文 (Chinese), Italiano, Español or Français.
+
+- The translated CV replaces the current one and is also written to the `versions/` folder as `cv_version_<language>_<timestamp>.json`.
+- Load the translated version anytime from **Load version…**, and use **Download PDF** to export it.
+- Your name is kept as-is; all other fields are translated. Requires an internet connection (the local server uses the Google Translate public endpoint).
+
 ## Versions
 
 **💾 Save version** stores a named snapshot of the whole CV and writes it into the project's **`versions/` folder** automatically — no folder choosing needed. Files are named `cv_version_<name>_<YYYYMMDD_HHMMSS>.json`.
 
 - **Load version…** lists exactly what's in the `versions/` folder (nothing else). Selecting one replaces the current CV with that version.
-- Select a version and click **🗑** to delete it — the file is removed from `versions/` and disappears from the list.
+- Saving with a name that already exists offers to overwrite it (Cancel keeps both).
 - **Load JSON** opens any version file you exported or moved elsewhere.
 
 > When the app is opened via the server (`run.command` / `python3 server.py`), versions live only in the `versions/` folder. If you open `index.html` directly (no server), versions download to your Downloads folder instead.

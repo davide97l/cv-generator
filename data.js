@@ -16,7 +16,7 @@ window.SEED_DATA = {
     { id: "c5", icon: "scholar", label: "Google scholar",        href: "https://scholar.google.com/citations?user=dR2UZ94AAAAJ&hl=en" },
     { id: "c6", icon: "linkedin", label: "LinkedIn",             href: "" }
   ],
-  summary: "With over 7 years of professional experience in data science and ML research, I have a proven track record in leading diverse teams and innovating solutions to complex business challenges. My experience spans implementing scalable high-performance systems, developing and training complex AI agents, and enhancing user experience, making me a valuable asset for data-driven organizations.",
+  summary: "Entrepreneurial technologist with deep AI expertise and a strong business instinct. As Founder & CEO of SparseMind, I lead a Beijing AI company turning brain-inspired sparse training research into deployable systems that slash the cost of running large models on existing hardware. Previously a research scientist at SenseTime and trained at Tsinghua, I bring over 7 years across reinforcement learning, large language models and data science — leading teams, publishing research, and shipping products used at scale. I thrive at the intersection of business and technology: spotting opportunities, building fast, and converting technical breakthroughs into measurable commercial value.",
   experience: [
     {
       id: "e1",
