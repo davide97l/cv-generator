@@ -143,6 +143,16 @@ body {
   text-transform: uppercase; color: #343434; margin: 0;
 }
 
+/* Photo */
+.cv-photo {
+  display: block;
+  width: 40mm;
+  height: 40mm;
+  object-fit: cover;
+  border-radius: 1.5mm;
+  margin: 0 auto 5mm;
+}
+
 /* Contact */
 .contact-list { list-style: none; margin: 0; padding: 0; }
 .contact-item { display: flex; align-items: center; gap: 2.4mm; margin-bottom: 1.6mm; position: relative; }
@@ -180,6 +190,18 @@ body {
   cursor: pointer; color: #374151;
 }
 .lang-line:hover .lang-del { display: inline-block; }
+
+/* Achievements */
+.achievements { font-size: 9.5pt; color: #404040; }
+.ach-line { position: relative; padding-left: 3.5mm; padding-right: 6mm; margin-bottom: 1.2mm; }
+.ach-line::before { content: "\2022"; position: absolute; left: 0; top: 0; color: #5a5a5a; }
+.ach-del {
+  position: absolute; right: 0; top: 0; display: none;
+  border: none; background: #eef1f6; border-radius: 4px;
+  width: 14px; height: 14px; font-size: 8pt; line-height: 1;
+  cursor: pointer; color: #374151;
+}
+.ach-line:hover .ach-del { display: inline-block; }
 .mini-add {
   display: inline-block; margin-top: 0.6mm;
   border: none; background: #eef1f6; color: #374151; border-radius: 5px;

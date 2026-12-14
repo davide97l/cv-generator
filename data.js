@@ -8,6 +8,7 @@ window.SEED_DATA = {
     name: "DAVIDE LIU",
     title: "DATA SCIENTIST & AI ENGINEER"
   },
+  photo: "images/davide_liu_v1.jpeg",
   contact: [
     { id: "c1", icon: "phone",   label: "+86 18810797912",       href: "tel:+8618810797912" },
     { id: "c2", icon: "email",   label: "davide97ls@gmail.com",  href: "mailto:davide97ls@gmail.com" },
@@ -18,6 +19,21 @@ window.SEED_DATA = {
   ],
   summary: "Entrepreneurial technologist with deep AI expertise and a strong business instinct. As Founder & CEO of SparseMind, I lead a Beijing AI company turning brain-inspired sparse training research into deployable systems that slash the cost of running large models on existing hardware. Previously a research scientist at SenseTime and trained at Tsinghua, I bring over 7 years across reinforcement learning, large language models and data science — leading teams, publishing research, and shipping products used at scale. I thrive at the intersection of business and technology: spotting opportunities, building fast, and converting technical breakthroughs into measurable commercial value.",
   experience: [
+    {
+      id: "e0",
+      role: "Cofounder and CEO",
+      company: "SparseMind",
+      href: "https://www.sparsemind.ai/",
+      location: "China",
+      start: "Jan 2026",
+      end: "Present",
+      highlights: [
+        "Co-founded and led a sparse AI algorithms and infrastructure company commercialising Cannistraci–Hebb Training (CHT), a topology-driven sparse training method to develop a more efficient brain-inspired AI.",
+        "Own the full path from research strategy to business model and enterprise validation — roadmap, pricing and productisation, and the customer deployments that prove it — while building investor and client relationships end to end: fundraising and due diligence, enterprise POCs, partner co-design, and pitching at investor forums and industry conferences.",
+        "Our sparse LLMs achieve up to 1.65× prefill speedup with ~40% energy savings on NVIDIA GPUs at 50% semi-structured sparsity, and up to 2.89x speedup at 25% semi-structured sparsity on Chinese sparse accelerators.",
+        "We published over 10 papers on sparse training accepted at top conferences, including Nature, NIPS, ICLR, and ICML."
+      ]
+    },
     {
       id: "e1",
       role: "AI researcher",
@@ -78,7 +94,11 @@ window.SEED_DATA = {
       field: "Computer Science"
     }
   ],
-  languages: ["Italian", "English", "Chinese"]
+  languages: ["Italian", "English", "Chinese"],
+  achievements: [
+    "4 times Spartan Race China national champion",
+    "Marathon sub 2h30"
+  ]
 };
 
 /* Generic blank template — used by the "Reset" button. */
@@ -87,6 +107,7 @@ window.TEMPLATE_DATA = {
     name: "YOUR NAME",
     title: "JOB TITLE"
   },
+  photo: "",
   contact: [
     { id: "c1", icon: "phone",   label: "+00 000 000 0000", href: "" },
     { id: "c2", icon: "email",   label: "you@email.com",     href: "" },
@@ -116,5 +137,6 @@ window.TEMPLATE_DATA = {
       field: "Field of study"
     }
   ],
-  languages: ["Language 1", "Language 2"]
+  languages: ["Language 1", "Language 2"],
+  achievements: []
 };

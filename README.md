@@ -32,7 +32,7 @@ A small local web app that reproduces the "CV 2026" design and lets you edit it 
 4. **Toolbar buttons:**
    - `+ Experience` / `+ Education` / `+ Contact` — add new blocks
    - `💾 Save version` — snapshot the current CV under a name (written to the `versions/` folder with a timestamp)
-   - `Load version…` / `🗑` — switch to a saved version or delete the selected one
+   - `Load version…` — switch to a saved version
    - `Download PDF` — downloads the PDF immediately (named from your CV header)
    - `Export JSON` — downloads your data as `cv_data_YYYYMMDD.json`
    - `Load JSON` — loads a CV data or version file from disk
@@ -66,7 +66,7 @@ Use the **Translate** dropdown in the toolbar to generate the whole CV in anothe
 **💾 Save version** stores a named snapshot of the whole CV and writes it into the project's **`versions/` folder** automatically — no folder choosing needed. Files are named `cv_version_<name>_<YYYYMMDD_HHMMSS>.json`.
 
 - **Load version…** lists exactly what's in the `versions/` folder (nothing else). Selecting one replaces the current CV with that version.
-- Saving with a name that already exists offers to overwrite it (Cancel keeps both).
+- Saving **always creates a new version file** — existing versions are never overwritten or deleted. Saving the same name again simply adds a new file (timestamped, or `-2`, `-3`, … if saved twice within the same second).
 - **Load JSON** opens any version file you exported or moved elsewhere.
 
 > When the app is opened via the server (`run.command` / `python3 server.py`), versions live only in the `versions/` folder. If you open `index.html` directly (no server), versions download to your Downloads folder instead.

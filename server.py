@@ -74,6 +74,8 @@ def _collect_strings(state):
         add(ed.get('field'), ['education', i, 'field'])
     for i, lang in enumerate(state.get('languages') or []):
         add(lang, ['languages', i])
+    for i, ach in enumerate(state.get('achievements') or []):
+        add(ach, ['achievements', i])
     return texts, paths
 
 
@@ -161,6 +163,15 @@ class Handler(SimpleHTTPRequestHandler):
                     self._json({'error': 'unreadable'}, 500)
             else:
                 self._json({'error': 'not found'}, 404)
+            return
+        if self.path == '/api/images':
+            images_dir = os.path.join(ROOT, 'images')
+            items = []
+            if os.path.isdir(images_dir):
+                for f in sorted(os.listdir(images_dir)):
+                    if f.lower().endswith(('.jpeg', '.jpg', '.png', '.webp', '.gif')):
+                        items.append(f)
+            self._json({'images': items})
             return
         if self.path.split('?')[0] in ('/', '/index.html'):
             self._serve_index()
@@ -290,22 +301,6 @@ class Handler(SimpleHTTPRequestHandler):
                 except OSError:
                     pass
             shutil.rmtree(profile, ignore_errors=True)
-
-    def do_DELETE(self):
-        if self.path.startswith('/api/versions/'):
-            try:
-                name = _safe_name(self.path[len('/api/versions/'):])
-            except ValueError:
-                self._json({'error': 'invalid name'}, 400)
-                return
-            p = os.path.join(VERSIONS_DIR, name)
-            if os.path.isfile(p):
-                os.remove(p)
-                self._json({'ok': True})
-            else:
-                self._json({'error': 'not found'}, 404)
-            return
-        self._json({'error': 'not found'}, 404)
 
     def log_message(self, fmt, *args):
         sys.stderr.write('[cv-server] %s - %s\n' % (self.address_string(), fmt % args))

@@ -203,6 +203,18 @@
       + '<button type="button" class="mini-add no-print" data-act="lang-add" title="Add language">+ Add language</button></div>';
   }
 
+  function achievementsHtml() {
+    const list = state.achievements || [];
+    const lines = list.map((a, i) =>
+      '<div class="ach-line">'
+      + '<span class="ach-text" contenteditable="true" data-path="achievements.' + i + '">' + esc(a) + '</span>'
+      + '<button type="button" class="ach-del no-print" data-act="ach-del" data-index="' + i + '" title="Remove">\u2715</button>'
+      + '</div>'
+    ).join('');
+    return '<div class="achievements">' + lines
+      + '<button type="button" class="mini-add no-print" data-act="ach-add" title="Add achievement">+ Add achievement</button></div>';
+  }
+
   function experienceHtml() {
     return state.experience.map(e => {
       const hl = e.highlights.map((h, i) =>
@@ -249,9 +261,11 @@
       + '</header>'
       + '<div class="cv-columns">'
       + '<aside class="col-left">'
+      + (state.photo ? '<img class="cv-photo" src="' + esc(state.photo) + '" alt="Photo">' : '')
       + section('Contact', contactHtml())
       + section('Education', educationHtml())
       + section('Languages', languagesHtml())
+      + section('Achievements', achievementsHtml())
       + '</aside>'
       + '<div class="col-divider"></div>'
       + '<div class="col-right">'
@@ -261,6 +275,7 @@
       + '</div>'
       + '</div>';
     bindEditable();
+    refreshPhotoSelect();
   }
 
   /* ---------- Inline text editing ---------- */
@@ -371,6 +386,18 @@
     }
     if (act === 'lang-del') {
       state.languages.splice(Number(btn.dataset.index), 1);
+      render(); save(); return;
+    }
+
+    // Achievement actions
+    if (act === 'ach-add') {
+      if (!Array.isArray(state.achievements)) state.achievements = [];
+      state.achievements.push('New achievement');
+      render(); save(); return;
+    }
+    if (act === 'ach-del') {
+      if (!Array.isArray(state.achievements)) state.achievements = [];
+      state.achievements.splice(Number(btn.dataset.index), 1);
       render(); save(); return;
     }
   }
@@ -524,7 +551,15 @@
   }
 
   async function writeVersionFile(name, savedAt, data) {
-    const fileName = versionFileName(name, new Date(savedAt));
+    let fileName = versionFileName(name, new Date(savedAt));
+    // Never overwrite: if that exact file already exists, add -2, -3, ...
+    const taken = new Set((SERVER ? diskVersions : []).map(v => v.name));
+    if (taken.has(fileName)) {
+      const base = fileName.replace(/\.json$/, '');
+      let n = 2;
+      while (taken.has(base + '-' + n + '.json')) n++;
+      fileName = base + '-' + n + '.json';
+    }
     if (SERVER) {
       try {
         const res = await fetch(API + '/api/versions', {
@@ -619,6 +654,40 @@
     applyTheme();
   });
 
+  /* Photo */
+  let photoImages = [];
+
+  async function refreshPhotoImages() {
+    if (!SERVER) return;
+    try {
+      const res = await fetch(API + '/api/images');
+      const j = await res.json();
+      photoImages = (j && Array.isArray(j.images)) ? j.images : [];
+    } catch (err) { photoImages = []; }
+    refreshPhotoSelect();
+  }
+
+  function refreshPhotoSelect() {
+    const sel = document.getElementById('photo-select');
+    if (!sel) return;
+    const current = state.photo || '';
+    let opts = '<option value="">No photo</option>';
+    if (current && !photoImages.includes(current.replace(/^images\//, ''))) {
+      opts += '<option value="' + esc(current) + '" selected>' + esc(current) + '</option>';
+    }
+    photoImages.forEach(name => {
+      const value = 'images/' + name;
+      opts += '<option value="' + esc(value) + '"' + (value === current ? ' selected' : '') + '>' + esc(name) + '</option>';
+    });
+    sel.innerHTML = opts;
+  }
+
+  document.getElementById('photo-select').addEventListener('change', (e) => {
+    state.photo = e.target.value;
+    save();
+    render();
+  });
+
   /* Translation */
   const LANG_NAMES = { 'zh-CN': 'chinese', it: 'italian', es: 'spanish', fr: 'french' };
 
@@ -662,44 +731,23 @@
   }
 
   /* Versions */
-  function existingVersions(name) {
-    const slug = slugOf(name);
-    if (SERVER) return diskVersions.filter(v => v.name.startsWith('cv_version_' + slug + '_'));
-    return versions.filter(v => slugOf(v.name) === slug);
-  }
-
-  async function saveVersion(name, overwrite) {
+  async function saveVersion(name) {
     const savedAt = Date.now();
-    const existing = existingVersions(name);
-    if (SERVER) {
-      if (overwrite) {
-        for (const v of existing) {
-          try { await fetch(API + '/api/versions/' + encodeURIComponent(v.name), { method: 'DELETE' }); } catch (err) { /* ignore */ }
-        }
-      }
-    } else {
-      if (overwrite) versions = versions.filter(v => slugOf(v.name) !== slugOf(name));
+    if (!SERVER) {
       versions.push({ id: uid(), name: name, savedAt: savedAt, data: clone(state) });
       saveVersions();
       refreshVersionSelect();
     }
     const dest = await writeVersionFile(name, savedAt, state);
     const where = dest === 'folder' ? 'the versions/ folder' : 'your Downloads folder';
-    flashMessage(overwrite ? 'Version overwritten in ' + where : 'Version saved to ' + where);
+    flashMessage('Version saved to ' + where);
   }
 
   document.getElementById('btn-save-version').addEventListener('click', () => {
     const def = 'Version ' + (versions.length + 1);
-    askPrompt('Save version', 'Name for this version:', def, (val) => {
+    askPrompt('Save version', 'Name for this version (a new file is always created):', def, (val) => {
       if (val === null) return;
-      const name = val || def;
-      if (existingVersions(name).length) {
-        askConfirm('Overwrite version',
-          'Version "' + name + '" already exists. Overwrite it? (Cancel saves it as a new version)',
-          (ok) => { saveVersion(name, ok); });
-        return;
-      }
-      saveVersion(name, false);
+      saveVersion(val || def);
     });
   });
 
@@ -780,6 +828,7 @@
 
   /* ---------- Go ---------- */
   applyTheme();
+  refreshPhotoImages();
   refreshDiskVersions();
   render();
 })();
