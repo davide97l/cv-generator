@@ -47,6 +47,8 @@
       <button id="btn-export" class="btn" type="button">Export JSON</button>
       <button id="btn-import" class="btn" type="button" title="Load a CV data or version JSON file">Load JSON</button>
       <button id="btn-reset" class="btn" type="button">Reset</button>
+      <span class="tb-label">CV file</span>
+      <input id="cvfile-input" class="cvfile-input" type="text" placeholder="e.g. Davide Liu Resume" title="Custom CV file name used for PDF downloads (stored with each saved version)">
       <button id="btn-print" class="btn primary" type="button" title="Opens the print dialog — choose 'Save as PDF'">Download PDF</button>
     </div>
   </header>
@@ -62,6 +64,8 @@
       <div id="modal-title" class="modal-title"></div>
       <div id="modal-message" class="modal-message"></div>
       <input id="modal-input" class="modal-input" type="text" autocomplete="off">
+      <div id="modal-label2" class="modal-label" hidden>CV file name for PDF downloads (optional)</div>
+      <input id="modal-input2" class="modal-input" type="text" autocomplete="off" hidden>
       <div class="modal-actions">
         <button id="modal-cancel" class="btn" type="button">Cancel</button>
         <button id="modal-ok" class="btn primary" type="button">OK</button>

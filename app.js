@@ -87,6 +87,8 @@
   const modalTitle = document.getElementById('modal-title');
   const modalMessage = document.getElementById('modal-message');
   const modalInput = document.getElementById('modal-input');
+  const modalLabel2 = document.getElementById('modal-label2');
+  const modalInput2 = document.getElementById('modal-input2');
   const modalOk = document.getElementById('modal-ok');
   const modalCancel = document.getElementById('modal-cancel');
   let modalCallback = null;
@@ -97,6 +99,9 @@
     modalMessage.hidden = !message;
     modalInput.hidden = !withInput;
     modalInput.value = withInput ? (initial || '') : '';
+    modalLabel2.hidden = true;
+    modalInput2.hidden = true;
+    modalInput2.value = '';
     modalCancel.hidden = false;
     modalCallback = cb;
     modalOverlay.hidden = false;
@@ -113,22 +118,41 @@
 
   function askPrompt(title, message, initial, cb) { openModal(title, message, true, initial, cb); }
   function askConfirm(title, message, cb) { openModal(title, message, false, '', cb); }
+  function askFields(title, message, initial1, initial2, cb) {
+    openModal(title, message, true, initial1, cb);
+    modalLabel2.hidden = false;
+    modalInput2.hidden = false;
+    modalInput2.value = initial2 || '';
+  }
   function showInfo(title, message) {
     modalTitle.textContent = title;
     modalMessage.textContent = message || '';
     modalMessage.hidden = !message;
     modalInput.hidden = true;
     modalInput.value = '';
+    modalInput2.hidden = true;
     modalCancel.hidden = true;
     modalCallback = function () {};
     modalOverlay.hidden = false;
     modalOk.focus();
   }
 
-  modalOk.addEventListener('click', () => closeModal(modalInput.hidden ? true : modalInput.value.trim()));
+  function modalValue() {
+    if (modalInput.hidden) return true;
+    if (modalInput2.hidden) return modalInput.value.trim();
+    return { name: modalInput.value.trim(), cvName: modalInput2.value.trim() };
+  }
+  modalOk.addEventListener('click', () => closeModal(modalValue()));
   modalCancel.addEventListener('click', () => closeModal(null));
   modalInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') closeModal(modalInput.value.trim());
+    if (e.key === 'Enter') {
+      if (!modalInput2.hidden) { modalInput2.focus(); modalInput2.select(); }
+      else closeModal(modalInput.value.trim());
+    }
+    else if (e.key === 'Escape') closeModal(null);
+  });
+  modalInput2.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') closeModal(modalValue());
     else if (e.key === 'Escape') closeModal(null);
   });
   modalOverlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(null); });
@@ -252,6 +276,7 @@
 
   /* ---------- Render ---------- */
   function render() {
+    syncCvFileInput();
     document.title = state.header.name + ' \u2014 CV';
     cvEl.innerHTML =
       '<div class="cv-page">'
@@ -612,6 +637,11 @@
     return (s || 'CV').trim().replace(/\s+/g, '_').replace(/[^\w\-_]/g, '') || 'CV';
   }
 
+  function cvFileBase() {
+    let name = ((state.cvFileName || '').trim() || (state.header && state.header.name) || 'CV').replace(/\.pdf$/i, '');
+    return slugName(name);
+  }
+
   async function downloadPdf() {
     if (!SERVER) {
       window.print();
@@ -634,7 +664,7 @@
       const blob = await res.blob();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = slugName(state.header.name) + '_CV.pdf';
+      a.download = cvFileBase() + '_CV.pdf';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -647,6 +677,16 @@
   }
 
   document.getElementById('btn-print').addEventListener('click', downloadPdf);
+
+  /* Custom CV file name (used for PDF downloads, stored with versions) */
+  const cvfileInput = document.getElementById('cvfile-input');
+  function syncCvFileInput() {
+    if (document.activeElement !== cvfileInput) cvfileInput.value = state.cvFileName || '';
+  }
+  cvfileInput.addEventListener('input', () => {
+    state.cvFileName = cvfileInput.value.trim();
+    save();
+  });
 
   document.getElementById('theme-select').addEventListener('change', (e) => {
     theme = e.target.value;
@@ -731,8 +771,10 @@
   }
 
   /* Versions */
-  async function saveVersion(name) {
+  async function saveVersion(name, cvFileName) {
     const savedAt = Date.now();
+    state.cvFileName = (cvFileName || '').trim();
+    save();
     if (!SERVER) {
       versions.push({ id: uid(), name: name, savedAt: savedAt, data: clone(state) });
       saveVersions();
@@ -744,11 +786,14 @@
   }
 
   document.getElementById('btn-save-version').addEventListener('click', () => {
-    const def = 'Version ' + (versions.length + 1);
-    askPrompt('Save version', 'Name for this version (a new file is always created):', def, (val) => {
-      if (val === null) return;
-      saveVersion(val || def);
-    });
+    const def = (state.cvFileName || '').trim() || 'Version ' + (versions.length + 1);
+    askFields('Save version',
+      'Version name \u2014 a new file is always created. The CV file name is used for PDF downloads.',
+      def, state.cvFileName || '', (val) => {
+        if (!val) return;
+        const name = (val.name || '').trim() || def;
+        saveVersion(name, val.cvName || '');
+      });
   });
 
   const versionSelect = document.getElementById('version-select');

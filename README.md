@@ -66,6 +66,7 @@ Use the **Translate** dropdown in the toolbar to generate the whole CV in anothe
 **💾 Save version** stores a named snapshot of the whole CV and writes it into the project's **`versions/` folder** automatically — no folder choosing needed. Files are named `cv_version_<name>_<YYYYMMDD_HHMMSS>.json`.
 
 - **Load version…** lists exactly what's in the `versions/` folder (nothing else). Selecting one replaces the current CV with that version.
+- When saving you can also set an optional **CV file name** — it's stored with the version and used as the PDF download filename instead of the header name.
 - Saving **always creates a new version file** — existing versions are never overwritten or deleted. Saving the same name again simply adds a new file (timestamped, or `-2`, `-3`, … if saved twice within the same second).
 - **Load JSON** opens any version file you exported or moved elsewhere.
 

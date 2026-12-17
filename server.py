@@ -42,7 +42,9 @@ def _chrome():
 
 
 def _slug(name):
-    return re.sub(r'\s+', '_', (name or 'CV').strip()) or 'CV'
+    slug = re.sub(r'\s+', '_', (name or 'CV').strip())
+    slug = re.sub(r'[^\w\-_]', '', slug)
+    return slug or 'CV'
 
 
 def _collect_strings(state):
@@ -253,7 +255,10 @@ class Handler(SimpleHTTPRequestHandler):
         state = body.get('data') or {}
         theme = body.get('theme') or 'classic'
         header_name = (state.get('header') or {}).get('name', 'CV')
-        file_name = _slug(header_name) + '_CV.pdf'
+        cv_file = (state.get('cvFileName') or '').strip()
+        if cv_file.lower().endswith('.pdf'):
+            cv_file = cv_file[:-4]
+        file_name = (_slug(cv_file) if cv_file else _slug(header_name)) + '_CV.pdf'
 
         chrome = _chrome()
         if not chrome:
