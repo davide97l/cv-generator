@@ -21,12 +21,12 @@ window.SEED_DATA = {
   experience: [
     {
       id: "e0",
-      role: "Cofounder and CEO",
+      role: "CEO and Chief AI Scientist",
       company: "SparseMind",
       href: "https://www.sparsemind.ai/",
       location: "China",
       start: "Jan 2026",
-      end: "Present",
+      end: "Dec 2026",
       highlights: [
         "Co-founded and led a sparse AI algorithms and infrastructure company commercialising Cannistraci–Hebb Training (CHT), a topology-driven sparse training method to develop a more efficient brain-inspired AI.",
         "Own the full path from research strategy to business model and enterprise validation — roadmap, pricing and productisation, and the customer deployments that prove it — while building investor and client relationships end to end: fundraising and due diligence, enterprise POCs, partner co-design, and pitching at investor forums and industry conferences.",
@@ -41,7 +41,7 @@ window.SEED_DATA = {
       href: "https://www.linkedin.com/company/%E4%BA%A4%E5%8F%89%E7%A7%91%E6%8A%80-%E5%8C%97%E4%BA%AC-%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8/about/",
       location: "China",
       start: "May 2024",
-      end: "Present",
+      end: "Dec 2025",
       highlights: [
         "Inference and fine-tuning of large foundational models for time series forecasting, focusing on predicting future values of financial assets using historical data. Leveraging model predictions to generate asset allocation strategies and optimize portfolio decision-making processes.",
         "Developed and fine-tuned AI agents to generate financial reports, predict future values of financial indicators, and provide actionable insights by integrating historical data, market news and reports, combined with RAG, and advanced prompt engineering."
@@ -98,6 +98,20 @@ window.SEED_DATA = {
   achievements: [
     "4 times Spartan Race China national champion",
     "Marathon sub 2h30"
+  ],
+  skills: [
+    "Python",
+    "SQL",
+    "Machine Learning",
+    "Deep Learning",
+    "Large Language Models (LLMs)",
+    "LLM Fine-tuning & Inference Optimization",
+    "Retrieval-Augmented Generation (RAG)",
+    "Prompt Engineering",
+    "Reinforcement Learning",
+    "Data Mining & Recommender Systems",
+    "Big Data",
+    "APIs & Integration"
   ]
 };
 
@@ -138,5 +152,6 @@ window.TEMPLATE_DATA = {
     }
   ],
   languages: ["Language 1", "Language 2"],
-  achievements: []
+  achievements: [],
+  skills: []
 };

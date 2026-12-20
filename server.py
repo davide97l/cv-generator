@@ -13,6 +13,7 @@ Usage:
 import json
 import os
 import re
+from html import escape as escape_html
 import shutil
 import subprocess
 import sys
@@ -285,6 +286,14 @@ class Handler(SimpleHTTPRequestHandler):
         override = ('<script>window.__STATE__ = ' + json.dumps(state, ensure_ascii=False)
                     + '; window.__THEME__ = ' + json.dumps(theme) + ';</script>')
         html = html.replace('<script src="app.js"></script>', override + '\n<script src="app.js"></script>')
+        title_name = (state.get('header') or {}).get('name') or 'CV'
+        title_role = (state.get('header') or {}).get('title') or ''
+        summary = ' '.join((state.get('summary') or '').split())
+        html = html.replace('<title>CV Editor</title>',
+                            '<title>%s - %s</title>' % (escape_html(title_name), escape_html(title_role)))
+        html = html.replace('<link rel="stylesheet" href="styles.css">',
+                            '<meta name="author" content="%s">\n<meta name="description" content="%s">\n<link rel="stylesheet" href="styles.css">'
+                            % (escape_html(title_name), escape_html(summary[:160])))
 
         tmp_html = os.path.join(ROOT, '._pdf_tmp_%d.html' % os.getpid())
         tmp_pdf = os.path.join(ROOT, '._pdf_tmp_%d.pdf' % os.getpid())

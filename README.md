@@ -61,6 +61,16 @@ Use the **Translate** dropdown in the toolbar to generate the whole CV in anothe
 - Load the translated version anytime from **Load version…**, and use **Download PDF** to export it.
 - Your name is kept as-is; all other fields are translated. Requires an internet connection (the local server uses the Google Translate public endpoint).
 
+## ATS-friendly PDFs
+
+Generated PDFs are optimized for CV scanning systems (ATS):
+
+- Tagged, text-selectable PDF with a meaningful **Title** metadata field (name + role).
+- Semantic structure: `h1` name, `h2` section headings, `h3` job titles, real bullet lists.
+- Standard section names (Contact, Education, Languages, Achievements, Summary, Skills, Professional Experience).
+- Dates in `Mon YYYY - Mon YYYY` form; no letter-spacing tricks that break text extraction.
+- A **Skills** section (editable inline) so keyword scanners pick up your technologies.
+
 ## Versions
 
 **💾 Save version** stores a named snapshot of the whole CV and writes it into the project's **`versions/` folder** automatically — no folder choosing needed. Files are named `cv_version_<name>_<YYYYMMDD_HHMMSS>.json`.

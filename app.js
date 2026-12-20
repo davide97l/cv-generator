@@ -208,7 +208,7 @@
     return state.education.map(e => {
       return '<article class="entry edu-entry" data-kind="education" data-id="' + e.id + '">'
         + entryControls()
-        + '<div class="edu-degree" contenteditable="true" data-field="degree">' + esc(e.degree) + '</div>'
+        + '<h3 class="edu-degree" contenteditable="true" data-field="degree">' + esc(e.degree) + '</h3>'
         + '<div class="edu-school" contenteditable="true" data-field="school">' + esc(e.school) + '</div>'
         + '<div class="edu-meta"><span contenteditable="true" data-field="period">' + esc(e.period) + '</span> - <span contenteditable="true" data-field="location">' + esc(e.location) + '</span></div>'
         + '<div class="edu-field" contenteditable="true" data-field="field">' + esc(e.field) + '</div>'
@@ -218,25 +218,37 @@
 
   function languagesHtml() {
     const langs = state.languages.map((l, i) =>
-      '<div class="lang-line">'
+      '<li class="lang-line">'
       + '<span class="lang" contenteditable="true" data-path="languages.' + i + '">' + esc(l) + '</span>'
       + '<button type="button" class="lang-del no-print" data-act="lang-del" data-index="' + i + '" title="Remove language">\u2715</button>'
-      + '</div>'
+      + '</li>'
     ).join('');
-    return '<div class="languages">' + langs
-      + '<button type="button" class="mini-add no-print" data-act="lang-add" title="Add language">+ Add language</button></div>';
+    return '<ul class="languages">' + langs + '</ul>'
+      + '<button type="button" class="mini-add no-print" data-act="lang-add" title="Add language">+ Add language</button>';
   }
 
   function achievementsHtml() {
     const list = state.achievements || [];
     const lines = list.map((a, i) =>
-      '<div class="ach-line">'
+      '<li class="ach-line">'
       + '<span class="ach-text" contenteditable="true" data-path="achievements.' + i + '">' + esc(a) + '</span>'
       + '<button type="button" class="ach-del no-print" data-act="ach-del" data-index="' + i + '" title="Remove">\u2715</button>'
-      + '</div>'
+      + '</li>'
     ).join('');
-    return '<div class="achievements">' + lines
-      + '<button type="button" class="mini-add no-print" data-act="ach-add" title="Add achievement">+ Add achievement</button></div>';
+    return '<ul class="achievements">' + lines + '</ul>'
+      + '<button type="button" class="mini-add no-print" data-act="ach-add" title="Add achievement">+ Add achievement</button>';
+  }
+
+  function skillsHtml() {
+    const list = state.skills || [];
+    const lines = list.map((s, i) =>
+      '<li class="skill-line">'
+      + '<span class="skill-text" contenteditable="true" data-path="skills.' + i + '">' + esc(s) + '</span>'
+      + '<button type="button" class="skill-del no-print" data-act="skill-del" data-index="' + i + '" title="Remove">\u2715</button>'
+      + '</li>'
+    ).join('');
+    return '<ul class="skills">' + lines + '</ul>'
+      + '<button type="button" class="mini-add no-print" data-act="skill-add" title="Add skill">+ Add skill</button>';
   }
 
   function experienceHtml() {
@@ -247,13 +259,13 @@
       ).join('');
       return '<article class="entry exp-entry" data-kind="experience" data-id="' + e.id + '">'
         + entryControls({ bullet: true, link: true })
-        + '<div class="entry-role" contenteditable="true" data-field="role">' + esc(e.role) + '</div>'
+        + '<h3 class="entry-role" contenteditable="true" data-field="role">' + esc(e.role) + '</h3>'
         + '<div class="entry-sub">'
         + '<div class="entry-org">' + (e.href
           ? '<a class="company" href="' + esc(e.href) + '" target="_blank" rel="noopener" title="' + esc(e.href) + '">' + esc(e.company) + '</a>'
           : '<span class="company" contenteditable="true" data-field="company">' + esc(e.company) + '</span>')
         + ' - <span class="loc" contenteditable="true" data-field="location">' + esc(e.location) + '</span></div>'
-        + '<div class="entry-dates"><span contenteditable="true" data-field="start">' + esc(e.start) + '</span> \u2013 <span contenteditable="true" data-field="end">' + esc(e.end) + '</span></div>'
+        + '<div class="entry-dates"><span contenteditable="true" data-field="start">' + esc(e.start) + '</span> - <span contenteditable="true" data-field="end">' + esc(e.end) + '</span></div>'
         + '</div>'
         + '<ul class="highlights">' + hl + '</ul>'
         + '</article>';
@@ -277,11 +289,15 @@
   /* ---------- Render ---------- */
   function render() {
     syncCvFileInput();
-    document.title = state.header.name + ' \u2014 CV';
+    document.title = state.header.name + ' \u2014 ' + state.header.title;
+    const metaAuthor = document.getElementById('meta-author');
+    const metaDesc = document.getElementById('meta-description');
+    if (metaAuthor) metaAuthor.setAttribute('content', state.header.name);
+    if (metaDesc) metaDesc.setAttribute('content', (state.summary || '').replace(/\s+/g, ' ').trim().slice(0, 160));
     cvEl.innerHTML =
       '<div class="cv-page">'
       + '<header class="cv-header">'
-      + '<div class="cv-name" contenteditable="true" data-path="header.name">' + esc(state.header.name) + '</div>'
+      + '<h1 class="cv-name" contenteditable="true" data-path="header.name">' + esc(state.header.name) + '</h1>'
       + '<div class="cv-subtitle" contenteditable="true" data-path="header.title">' + esc(state.header.title) + '</div>'
       + '</header>'
       + '<div class="cv-columns">'
@@ -289,6 +305,7 @@
       + (state.photo ? '<img class="cv-photo" src="' + esc(state.photo) + '" alt="Photo">' : '')
       + section('Contact', contactHtml())
       + section('Education', educationHtml())
+      + section('Skills', skillsHtml())
       + section('Languages', languagesHtml())
       + section('Achievements', achievementsHtml())
       + '</aside>'
@@ -423,6 +440,18 @@
     if (act === 'ach-del') {
       if (!Array.isArray(state.achievements)) state.achievements = [];
       state.achievements.splice(Number(btn.dataset.index), 1);
+      render(); save(); return;
+    }
+
+    // Skill actions
+    if (act === 'skill-add') {
+      if (!Array.isArray(state.skills)) state.skills = [];
+      state.skills.push('New skill');
+      render(); save(); return;
+    }
+    if (act === 'skill-del') {
+      if (!Array.isArray(state.skills)) state.skills = [];
+      state.skills.splice(Number(btn.dataset.index), 1);
       render(); save(); return;
     }
   }
