@@ -153,5 +153,6 @@ window.TEMPLATE_DATA = {
   ],
   languages: ["Language 1", "Language 2"],
   achievements: [],
-  skills: []
+  skills: [],
+  strengths: []
 };

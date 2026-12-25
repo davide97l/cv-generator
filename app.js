@@ -251,6 +251,18 @@
       + '<button type="button" class="mini-add no-print" data-act="skill-add" title="Add skill">+ Add skill</button>';
   }
 
+  function strengthsHtml() {
+    const list = state.strengths || [];
+    const lines = list.map((s, i) =>
+      '<li class="adv-line">'
+      + '<span class="adv-text" contenteditable="true" data-path="strengths.' + i + '">' + esc(s) + '</span>'
+      + '<button type="button" class="adv-del no-print" data-act="str-del" data-index="' + i + '" title="Remove">\u2715</button>'
+      + '</li>'
+    ).join('');
+    return '<ul class="strengths">' + lines + '</ul>'
+      + '<button type="button" class="mini-add no-print" data-act="str-add" title="Add advantage">+ Add advantage</button>';
+  }
+
   function experienceHtml() {
     return state.experience.map(e => {
       const hl = e.highlights.map((h, i) =>
@@ -312,6 +324,7 @@
       + '<div class="col-divider"></div>'
       + '<div class="col-right">'
       + section('Summary', '<div class="summary" contenteditable="true" data-path="summary">' + esc(state.summary) + '</div>')
+      + section('What I Bring', strengthsHtml())
       + section('Professional Experience', '<div class="exp-list">' + experienceHtml() + '</div>')
       + '</div>'
       + '</div>'
@@ -452,6 +465,18 @@
     if (act === 'skill-del') {
       if (!Array.isArray(state.skills)) state.skills = [];
       state.skills.splice(Number(btn.dataset.index), 1);
+      render(); save(); return;
+    }
+
+    // Strength (advantage) actions
+    if (act === 'str-add') {
+      if (!Array.isArray(state.strengths)) state.strengths = [];
+      state.strengths.push('New advantage');
+      render(); save(); return;
+    }
+    if (act === 'str-del') {
+      if (!Array.isArray(state.strengths)) state.strengths = [];
+      state.strengths.splice(Number(btn.dataset.index), 1);
       render(); save(); return;
     }
   }

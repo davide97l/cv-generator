@@ -213,19 +213,19 @@ body {
 
 /* ATS-friendly semantic elements */
 #cv h1, #cv h2, #cv h3 { margin: 0; }
-.languages, .achievements, .skills { list-style: none; padding: 0; margin: 0; }
+.languages, .achievements, .skills, .strengths { list-style: none; padding: 0; margin: 0; }
 
 /* Skills */
-.skills { font-size: 9.5pt; color: #404040; }
-.skill-line { position: relative; padding-left: 3.5mm; padding-right: 6mm; margin-bottom: 1.2mm; }
-.skill-line::before { content: "\2022"; position: absolute; left: 0; top: 0; color: #5a5a5a; }
-.skill-del {
+.skills, .strengths { font-size: 9.5pt; color: #404040; }
+.skill-line, .adv-line { position: relative; padding-left: 3.5mm; padding-right: 6mm; margin-bottom: 1.2mm; }
+.skill-line::before, .adv-line::before { content: "\2022"; position: absolute; left: 0; top: 0; color: #5a5a5a; }
+.skill-del, .adv-del {
   position: absolute; right: 0; top: 0; display: none;
   border: none; background: #eef1f6; border-radius: 4px;
   width: 14px; height: 14px; font-size: 8pt; line-height: 1;
   cursor: pointer; color: #374151;
 }
-.skill-line:hover .skill-del { display: inline-block; }
+.skill-line:hover .skill-del, .adv-line:hover .adv-del { display: inline-block; }
 .mini-add {
   display: inline-block; margin-top: 0.6mm;
   border: none; background: #eef1f6; color: #374151; border-radius: 5px;
