@@ -324,7 +324,7 @@
       + '<div class="col-divider"></div>'
       + '<div class="col-right">'
       + section('Summary', '<div class="summary" contenteditable="true" data-path="summary">' + esc(state.summary) + '</div>')
-      + section('What I Bring', strengthsHtml())
+      + (Array.isArray(state.strengths) && state.strengths.length ? section('What I Bring', strengthsHtml()) : '')
       + section('Professional Experience', '<div class="exp-list">' + experienceHtml() + '</div>')
       + '</div>'
       + '</div>'
